@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bettu's Cafe - Premium Experience</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/TextPlugin.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/MotionPathPlugin.min.js"></script>
+    <style>
+        :root {
+            --primary: #c9a87a;
+            --secondary: #1a1a1a;
+            --accent: #8b4513;
+            --text: #f5f5f5;
+            --background: #121212;
+            --card-bg: #1e1e1e;
+            --gradient: linear-gradient(135deg, #8b4513 0%, #c9a87a 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="%23c9a87a" opacity="0.7"/></svg>'), auto;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+        }
+
+        /* Floating Elements */
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .floating-element {
+            position: absolute;
+            font-size: 1.5rem;
+            color: var(--primary);
+            opacity: 0.7;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        /* Steam Animation */
+        .steam {
+            position: absolute;
+            width: 20px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50% 50% 10px 10px;
+            opacity: 0;
+            filter: blur(5px);
+        }
+
+        .steam-container {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 40px;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            background-color: rgba(18, 18, 18, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            padding: 1rem 5%;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin: 0 1.2rem;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 400;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover:after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .hamburger {
+            display: none;
+            cursor: pointer;
+        }
+
+        .bar {
+            display: block;
+            width: 25px;
+            height: 3px;
+            margin: 5px auto;
+            background-color: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-slider {
+            height: 100%;
+            width: 100%;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .slide::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 800px;
+            padding: 0 2rem;
+        }
+
+        .slide-content h1 {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .slide-content p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(201, 168, 122, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(201, 168, 122, 0.4);
+        }
+
+        .btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover:before {
+            left: 100%;
+        }
+
+        .slider-controls {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .slider-controls button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .slider-controls button.active {
+            background: var(--primary);
+            transform: scale(1.2);
+        }
+
+        /* Menu Section */
+        .section {
+            padding: 6rem 5%;
+            position: relative;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .section-title p {
+            max-width: 600px;
+            margin: 0 auto;
+            color: #ccc;
+        }
+
+        .category-filter {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .filter-btn {
+            padding: 0.7rem 1.5rem;
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--text);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: var(--secondary);
+        }
+
+        .search-box {
+            max-width: 500px;
+            margin: 0 auto 3rem;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            border: 1px solid #333;
+            background: var(--card-bg);
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(201, 168, 122, 0.3);
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .menu-item {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(50px);
+            position: relative;
+        }
+
+        .menu-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .menu-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .item-image {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .menu-item:hover .item-image img {
+            transform: scale(1.1);
+        }
+
+        .item-content {
+            padding: 1.5rem;
+        }
+
+        .item-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-title h3 {
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+
+        .price {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .original-price {
+            text-decoration: line-through;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .discounted-price {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .item-description {
+            color: #ccc;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .buy-btn {
+            width: 100%;
+            text-align: center;
+            padding: 0.8rem;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .buy-btn:hover {
+            background: linear-gradient(135deg, #c9a87a 0%, #8b4513 100%);
+        }
+
+        .buy-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .buy-btn:hover:before {
+            left: 100%;
+        }
+
+        /* Special Offers */
+        .offers {
+            background: url('https://images.unsplash.com/photo-1463797221720-6c07e7c8636c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1800&q=80') no-repeat center center/cover;
+            position: relative;
+            text-align: center;
+        }
+
+        .offers::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .offers-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .countdown-item {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            min-width: 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .countdown-item:before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to bottom right, rgba(255,255,255,0.1), rgba(255,255,255,0.01));
+            transform: rotate(45deg);
+            z-index: 1;
+        }
+
+        .countdown-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            position: relative;
+            z-index: 2;
+        }
+
+        .countdown-label {
+            font-size: 0.9rem;
+            color: #ccc;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Testimonials */
+        .testimonials-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .testimonial-slide {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .testimonial-content {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .testimonial-content::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 15px 15px 0;
+            border-style: solid;
+            border-color: var(--card-bg) transparent transparent;
+        }
+
+        .testimonial-content p {
+            font-style: italic;
+            color: #ccc;
+        }
+
+        .testimonial-author {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .author-image {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .author-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .author-details h4 {
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .author-details p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        /* Contact Section */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .contact-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .contact-details h4 {
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .contact-details p, .contact-details a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .contact-details a:hover {
+            color: var(--primary);
+        }
+
+        .map-container {
+            border-radius: 15px;
+            overflow: hidden;
+            height: 100%;
+            min-height: 300px;
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            color: var(--secondary);
+            transform: translateY(-3px);
+        }
+
+        /* Footer */
+        footer {
+            background: #0a0a0a;
+            padding: 4rem 5% 2rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-col h3 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .footer-col p {
+            color: #ccc;
+            margin-bottom: 1rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: #ccc;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+            padding-left: 5px;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #222;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .slide-content h1 {
+                font-size: 3rem;
+            }
+            
+            .slide-content p {
+                font-size: 1.2rem;
+            }
+            
+            .nav-links {
+                position: fixed;
+                left: -100%;
+                top: 70px;
+                flex-direction: column;
+                background-color: var(--secondary);
+                width: 100%;
+                text-align: center;
+                transition: 0.3s;
+                box-shadow: 0 10px 27px rgba(0, 0, 0, 0.05);
+                padding: 2rem 0;
+            }
+            
+            .nav-links.active {
+                left: 0;
+            }
+            
+            .nav-links li {
+                margin: 1.5rem 0;
+            }
+            
+            .hamburger {
+                display: block;
+            }
+            
+            .hamburger.active .bar:nth-child(2) {
+                opacity: 0;
+            }
+            
+            .hamburger.active .bar:nth-child(1) {
+                transform: translateY(8px) rotate(45deg);
+            }
+            
+            .hamburger.active .bar:nth-child(3) {
+                transform: translateY(-8px) rotate(-45deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                padding: 4rem 5%;
+            }
+            
+            .slide-content h1 {
+                font-size: 2.5rem;
+            }
+            
+            .countdown {
+                flex-wrap: wrap;
+            }
+            
+            .countdown-item {
+                min-width: 80px;
+                padding: 1rem;
+            }
+            
+            .countdown-value {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .logo {
+                font-size: 1.5rem;
+            }
+            
+            .slide-content h1 {
+                font-size: 2rem;
+            }
+            
+            .slide-content p {
+                font-size: 1rem;
+            }
+            
+            .btn {
+                padding: 0.8rem 1.8rem;
+            }
+            
+            .section-title h2 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Elements Container -->
+    <div class="floating-elements" id="floatingElements"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="#" class="logo"><i class="fas fa-mug-hot"></i>Bettu's Cafe</a>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#menu">Menu</a></li>
+            <li><a href="#offers">Offers</a></li>
+            <li><a href="#testimonials">Testimonials</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="hamburger">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-slider">
+            <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1559925393-8be0ec4767c8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1800&q=80');">
+                <div class="slide-content">
+                    <h1 id="animated-text">Welcome to Bettu's Cafe</h1>
+                    <p>Taste the Premium Experience</p>
+                    <a href="#menu" class="btn">Explore Menu</a>
+                </div>
+            </div>
+            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1800&q=80');">
+                <div class="slide-content">
+                    <h1>Artisanal Coffee</h1>
+                    <p>Handcrafted with Perfection</p>
+                    <a href="#menu" class="btn">Explore Menu</a>
+                </div>
+            </div>
+            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1800&q=80');">
+                <div class="slide-content">
+                    <h1>Delicious Food</h1>
+                    <p>Fresh Ingredients, Amazing Flavors</p>
+                    <a href="#menu" class="btn">Explore Menu</a>
+                </div>
+            </div>
+        </div>
+        <div class="slider-controls">
+            <button class="active"></button>
+            <button></button>
+            <button></button>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="section">
+        <div class="section-title">
+            <h2>Our Premium Menu</h2>
+            <p>Discover our handcrafted beverages and delicious food made with the finest ingredients</p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" placeholder="Search for your favorite item...">
+            <i class="fas fa-search"></i>
+        </div>
+
+        <div class="category-filter">
+            <button class="filter-btn active" data-filter="all">All Items</button>
+            <button class="filter-btn" data-filter="hot-coffee">Hot Coffee</button>
+            <button class="filter-btn" data-filter="cold-coffee">Cold Coffee</button>
+            <button class="filter-btn" data-filter="mocktails">Mocktails</button>
+            <button class="filter-btn" data-filter="pizza">Pizza</button>
+            <button class="filter-btn" data-filter="momos">Momos</button>
+            <button class="filter-btn" data-filter="sandwiches">Sandwiches</button>
+        </div>
+
+        <div class="menu-grid">
+            <!-- Hot Coffee Items -->
+            <div class="menu-item visible" data-category="hot-coffee">
+                <div class="item-image">
+                    <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Espresso">
+                    <div class="steam-container">
+                        <div class="steam" id="steam1"></div>
+                        <div class="steam" id="steam2"></div>
+                        <div class="steam" id="steam3"></div>
+                    </div>
+                </div>
+                <div class="item-content">
+                    <div class="item-title">
+                        <h3>Espresso</h3>
+                        <div class="price">
+                            <span class="original-price">$5.99</span>
+                            <span class="discounted-price">$4.99</span>
+                        </div>
+                    </div>
+                    <p class="item-description">Strong and bold espresso shot, perfect for true coffee lovers.</p>
+                    <button class="buy-btn" data-item="Espresso" data-price="$4.99">Order Now</button>
+                </div>
+            </div>
+
+            <div class="menu-item visible" data-category="hot-coffee">
+                <div class="item-image">
+                    <img src="https://images.unsplash.com/photo-1561047029-3000c68339ca?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Cappuccino">
+                    <div class="steam-container">
+                        <div class="steam" id="steam4"></div>
+                        <div class="steam" id="steam5"></div>
+                        <div class="steam" id="steam6"></div>
+                    </div>
+                </div>
+                <div class="item-content">
+                    <div class="item-title">
+                        <h3>Cappuccino</h3>
+                        <div class="price">
+                            <span class="original-price">$6.99</span>
+                            <span class="discounted-price">$5.49</span>
+                        </div>
+                    </div>
+                    <p class="item-description">Perfect balance of espresso, steamed milk, and velvety foam.</p>
+                    <button class="buy-btn" data-item="Cappuccino" data-price="$5.49">Order Now</button>
+                </div>
+            </div>
+
+            <!-- Cold Coffee Items -->
+            <div class="menu-item visible" data-category="cold-coffee">
+                <div class="item-image">
+                    <img src="https://images.unsplash.com/photo-1477763858572-cda7deaa9bc5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Iced Latte">
+                </div>
+                <div class="item-content">
+                    <div class="item-title">
+                        <h3>Iced Latte</h3>
+                        <div class="price">
+                            <span class="original-price">$7.49</span>
+                            <span class="discounted-price">$6.29</span>
+                        </div>
+                    </div>
+                    <p class="item-description">Chilled espresso with milk and ice, refreshing and smooth.</p>
+                    <button class="buy-btn" data-item="Iced Latte" data-price="$6.29">Order Now</button>
+                </div>
+            </div>
+
+            <!-- Mocktails -->
+            <div class="menu-item visible" data-category="mocktails">
+                <div class="item-image">
+                    <img src="https://images.unsplash.com/photo-1536935338788-846bb9981813?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Berry Bliss">
+                </div>
+                <div class="item-content">
+                    <div class="item-title">
+                        <h3>Berry Bliss</h3>
+                        <div class="price">
+                            <span class="original-price">$8.99</span>
+                            <span class="discounted-price">$7.49</span>
+                        </div>
+                    </div>
+                    <p class="item-description">Mixed berries, mint, and lime with sparkling water.</p>
+                    <button class="buy-btn" data-item="Berry Bliss Mocktail" data-price="$7.49">Order Now</button>
+                </div>
+            </div>
+
+            <!-- Pizza -->
+            <div class="menu-item visible" data-category="pizza">
+                <div class="item-image">
+                    <img src="https://images.unsplash.com/photo-1565299585323-38d6b0865b47?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Margherita Pizza">
+                </div>
+                <div class="item-content">
+                    <div class="item-title">
+                        <h3>Margherita Pizza</h3>
+                        <div class="price">
+                            <span class="original-price">$12.99</span>
+                            <span class="discounted-price">$10.99</span>
+                        </div>
+                    </div>
+                    <p class="item-description">Classic pizza with tomato sauce, fresh mozzarella, and basil.</p>
+                    <button class="buy-btn" data-item="Margherita Pizza" data-price="$10.99">Order Now</button>
+                </div>
+            </div>
+
+            <!-- Momos -->
+            <div class="menu-item visible" data-category="momos">
+                <div class="item-image">
+                    <img src="https://images.unsplash.com/photo-1589647363585-f4a7d3877b10?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Steamed Momos">
+                </div>
+                <div class="item-content">
+                    <div class="item-title">
+                        <h3>Steamed Momos</h3>
+                        <div class="price">
+                            <span class="original-price">$8.99</span>
+                            <span class="discounted-price">$7.49</span>
+                        </div>
+                    </div>
+                    <p class="item-description">Delicious steamed dumplings filled with vegetables and spices.</p>
+                    <button class="buy-btn" data-item="Steamed Momos" data-price="$7.49">Order Now</button>
+                </div>
+            </div>
+
+            <!-- Sandwiches -->
+            <div class="menu-item visible" data-category="sandwiches">
+                <div class="item-image">
+                    <img src="https://images.unsplash.com/photo-1502741224143-90386d7f8c82?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Club Sandwich">
+                </div>
+                <div class="item-content">
+                    <div class="item-title">
+                        <h3>Club Sandwich</h3>
+                        <div class="price">
+                            <span class="original-price">$9.99</span>
+                            <span class="discounted-price">$8.49</span>
+                        </div>
+                    </div>
+                    <p class="item-description">Triple decker sandwich with turkey, bacon, lettuce, and tomato.</p>
+                    <button class="buy-btn" data-item="Club Sandwich" data-price="$8.49">Order Now</button>
+                </div>
+            </div>
+
+            <!-- Additional items would go here -->
+        </div>
+    </section>
+
+    <!-- Special Offers -->
+    <section id="offers" class="section offers">
+        <div class="section-title">
+            <h2>Special Offers</h2>
+            <p>Don't miss out on our limited-time deals and discounts</p>
+        </div>
+        <div class="offers-content">
+            <h3>Today's Special Deal</h3>
+            <p>Get 20% off on all cold coffees and mocktails. Offer ends in:</p>
+            
+            <div class="countdown">
+                <div class="countdown-item">
+                    <div class="countdown-value" id="days">00</div>
+                    <div class="countdown-label">Days</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="countdown-value" id="hours">00</div>
+                    <div class="countdown-label">Hours</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="countdown-value" id="minutes">00</div>
+                    <div class="countdown-label">Minutes</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="countdown-value" id="seconds">00</div>
+                    <div class="countdown-label">Seconds</div>
+                </div>
+            </div>
+            
+            <a href="#menu" class="btn">Grab the Deal</a>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="section">
+        <div class="section-title">
+            <h2>Customer Testimonials</h2>
+            <p>See what our customers have to say about their experience at Bettu's Cafe</p>
+        </div>
+        
+        <div class="testimonials-container">
+            <div class="testimonial-slide active">
+                <div class="testimonial-content">
+                    <p>"The best coffee I've ever had! The atmosphere is perfect for getting work done or catching up with friends. Highly recommend the cold brew!"</p>
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-image">
+                        <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="Sarah Johnson">
+                    </div>
+                    <div class="author-details">
+                        <h4>Sarah Johnson</h4>
+                        <p>Regular Customer</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section">
+        <div class="section-title">
+            <h2>Contact Us</h2>
+            <p>We'd love to hear from you. Visit us or get in touch</p>
+        </div>
+        
+        <div class="contact-grid">
+            <div class="contact-info">
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h4>Our Location</h4>
+                        <p>Near MR-10, Bettu's Café District, Indore</p>
+                    </div>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h4>Phone Number</h4>
+                        <p><a href="tel:+11234567890">+91 6265 580 829</a></p>
+                    </div>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h4>Email Address</h4>
+                        <p><a href="mailto:info@brewhaven.com">bettuscafé@gmail.com</a></p>
+                    </div>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h4>Opening Hours</h4>
+                        <p>Monday - Friday: 7:00 AM - 10:00 PM</p>
+                        <p>Saturday - Sunday: 8:00 AM - 11:00 PM</p>
+                    </div>
+                </div>
+                
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+            
+            <div class="map-container">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3023.621465758658!2d-74.00594934904527!3d40.72551684250085!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c259eb7ddee14f%3A0x6ab6f507bd5d99ac!2sSoHo%2C%20New%20York%2C%20NY%2C%20USA!5e0!3m2!1sen!2s!4v1678745693329!5m2!1sen!2s" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h3>Bettu's Café</h3>
+                <p>Premium café experience with handcrafted beverages and delicious food in a cozy atmosphere.</p>
+                <p>We source the finest ingredients to create memorable moments for our customers.</p>
+            </div>
+            
+            <div class="footer-col">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#menu">Menu</a></li>
+                    <li><a href="#offers">Special Offers</a></li>
+                    <li><a href="#testimonials">Testimonials</a></li>
+                    <li><a href="#contact">Contact Us</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h3>Opening Hours</h3>
+                <p>Monday - Friday: 7:00 AM - 10:00 PM</p>
+                <p>Saturday - Sunday: 8:00 AM - 11:00 PM</p>
+                <p>Holiday hours may vary</p>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <p>&copy; 2025  Bettu's Café. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Enhanced GSAP Animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate text in hero section
+            gsap.registerPlugin(TextPlugin);
+            gsap.to("#animated-text", {
+                duration: 2,
+                text: "Welcome to Bettu's Cafe – Taste the Premium",
+                ease: "power2.inOut"
+            });
+
+            // Animate menu items on scroll
+            gsap.registerPlugin(ScrollTrigger);
+            gsap.utils.toArray('.menu-item').forEach(item => {
+                gsap.fromTo(item, 
+                    { opacity: 0, y: 50 },
+                    { 
+                        opacity: 1, 
+                        y: 0, 
+                        duration: 0.8,
+                        scrollTrigger: {
+                            trigger: item,
+                            start: "top 85%",
+                            toggleActions: "play none none none"
+                        }
+                    }
+                );
+            });
+
+            // Animate other sections
+            gsap.utils.toArray('.section-title').forEach(title => {
+                gsap.fromTo(title, 
+                    { opacity: 0, y: 30 },
+                    { 
+                        opacity: 1, 
+                        y: 0, 
+                        duration: 0.8,
+                        scrollTrigger: {
+                            trigger: title,
+                            start: "top 90%",
+                            toggleActions: "play none none none"
+                        }
+                    }
+                );
+            });
+
+            // Create floating elements
+            createFloatingElements();
+            
+            // Steam animation for hot coffee items
+            animateSteam();
+        });
+
+        // Create floating food icons
+        function createFloatingElements() {
+            const floatingElements = document.getElementById('floatingElements');
+            const icons = ['☕', '🍕', '🥪', '🥟', '🍹', '🥑', '🍓', '🥐'];
+            
+            for (let i = 0; i < 15; i++) {
+                const element = document.createElement('div');
+                element.className = 'floating-element';
+                element.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+                element.style.left = `${Math.random() * 100}%`;
+                element.style.top = `${Math.random() * 100}%`;
+                element.style.fontSize = `${Math.random() * 1.5 + 1}rem`;
+                
+                floatingElements.appendChild(element);
+                
+                // Animate the element
+                gsap.to(element, {
+                    y: Math.random() * 100 - 50,
+                    x: Math.random() * 100 - 50,
+                    rotation: Math.random() * 360,
+                    duration: Math.random() * 10 + 10,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut"
+                });
+            }
+        }
+
+        // Steam animation for hot coffee items
+        function animateSteam() {
+            // Create steam animation for each steam element
+            for (let i = 1; i <= 6; i++) {
+                const steam = document.getElementById(`steam${i}`);
+                if (steam) {
+                    gsap.to(steam, {
+                        y: -40,
+                        opacity: 0.8,
+                        duration: 2 + Math.random(),
+                        repeat: -1,
+                        repeatDelay: Math.random() * 1,
+                        ease: "power1.out",
+                        delay: Math.random() * 2
+                    });
+                }
+            }
+        }
+
+        // Click animation - create flying icons on click
+        document.addEventListener('click', function(e) {
+            createClickAnimation(e.clientX, e.clientY);
+        });
+
+        function createClickAnimation(x, y) {
+            const icons = ['☕', '🍕', '🥪', '🥟', '🍹'];
+            const icon = icons[Math.floor(Math.random() * icons.length)];
+            
+            const element = document.createElement('div');
+            element.className = 'floating-element';
+            element.innerHTML = icon;
+            element.style.left = `${x}px`;
+            element.style.top = `${y}px`;
+            element.style.fontSize = '1.5rem';
+            element.style.opacity = '1';
+            element.style.zIndex = '10000';
+            
+            document.getElementById('floatingElements').appendChild(element);
+            
+            // Animate the element
+            gsap.to(element, {
+                y: -100,
+                x: Math.random() * 100 - 50,
+                rotation: Math.random() * 360,
+                opacity: 0,
+                duration: 1.5,
+                ease: "power1.out",
+                onComplete: () => {
+                    element.remove();
+                }
+            });
+        }
+
+        // Hero Slider
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.slider-controls button');
+        
+        function showSlide(n) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+            
+            currentSlide = (n + slides.length) % slides.length;
+            
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+        }
+        
+        // Auto slide
+        setInterval(() => {
+            showSlide(currentSlide + 1);
+        }, 5000);
+        
+        // Add click events to dots
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                showSlide(index);
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile menu toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Menu filtering
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const menuItems = document.querySelectorAll('.menu-item');
+        
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Add active class to clicked button
+                button.classList.add('active');
+                
+                const filter = button.getAttribute('data-filter');
+                
+                menuItems.forEach(item => {
+                    if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                        item.style.display = 'block';
+                        setTimeout(() => {
+                            item.classList.add('visible');
+                        }, 10);
+                    } else {
+                        item.classList.remove('visible');
+                        setTimeout(() => {
+                            item.style.display = 'none';
+                        }, 300);
+                    }
+                });
+            });
+        });
+
+        // Search functionality
+        const searchInput = document.querySelector('.search-box input');
+        
+        searchInput.addEventListener('input', () => {
+            const searchText = searchInput.value.toLowerCase();
+            
+            menuItems.forEach(item => {
+                const itemName = item.querySelector('h3').textContent.toLowerCase();
+                const itemDesc = item.querySelector('.item-description').textContent.toLowerCase();
+                
+                if (itemName.includes(searchText) || itemDesc.includes(searchText)) {
+                    item.style.display = 'block';
+                    setTimeout(() => {
+                        item.classList.add('visible');
+                    }, 10);
+                } else {
+                    item.classList.remove('visible');
+                    setTimeout(() => {
+                        item.style.display = 'none';
+                    }, 300);
+                }
+            });
+        });
+
+        // Countdown timer
+        function updateCountdown() {
+            const now = new Date();
+            const endOfDay = new Date();
+            endOfDay.setHours(23, 59, 59, 999);
+            
+            const diff = endOfDay - now;
+            
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            document.getElementById('days').textContent = days.toString().padStart(2, '0');
+            document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+        }
+        
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // WhatsApp order functionality
+        const buyButtons = document.querySelectorAll('.buy-btn');
+        
+        buyButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const itemName = button.getAttribute('data-item');
+                const itemPrice = button.getAttribute('data-price');
+                
+                const message = `Hello, I would like to order: ${itemName} for ${itemPrice}.`;
+                const encodedMessage = encodeURIComponent(message);
+                const whatsappURL = `https://wa.me/916265580829?text=${encodedMessage}`;
+                
+                window.open(whatsappURL, '_blank');
+            });
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
